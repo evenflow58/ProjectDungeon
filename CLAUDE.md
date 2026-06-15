@@ -39,6 +39,36 @@ ProjectDungeon is an isometric dungeon-builder simulation built in Unreal Engine
 - No gameplay logic in the Level Blueprint; use GameMode, GameInstance, or custom Actor Blueprints
 - Data Tables for all tunable values (building stats, hero stats, research costs)
 
+### Modular Inheritance Design
+Every game entity (heroes, buildings, traps, hazards) must be built as a layered class hierarchy. The rule: **implement the smallest useful base, then extend — never duplicate**.
+
+**Hero / Enemy hierarchy example:**
+```
+BP_HeroBase              ← shared stats, health, pathfinding interface, damage events
+  BP_HeroGrounded        ← ground-movement logic, tile walking
+    BP_HeroScout         ← fast, low-health ground hero
+    BP_HeroWarrior       ← slow, high-health ground hero
+  BP_HeroFlying          ← flight movement, ignores floor obstacles
+    BP_HeroGargoyle      ← flying tank variant
+```
+
+**Building hierarchy example:**
+```
+BP_BuildingBase          ← grid registration, power draw interface, construction state
+  BP_TrapBase            ← damage triggers, activation logic
+    BP_SpikeTrap         ← ground-only spike variant
+    BP_PendulumTrap      ← swinging arc variant
+  BP_GeneratorBase       ← power production logic
+    BP_CoalGenerator     ← fuel-based generator
+```
+
+**Rules for all developers and agents:**
+- Before creating any new Blueprint, identify the nearest common ancestor and extend it
+- Shared behavior (stat lookup, health, power registration) always lives in the base class — never copy it into a subclass
+- Subclasses override only what differs: movement mode, ability activation, visual mesh, Data Table row reference
+- A new "variant" of an existing entity (e.g., flying version of a grounded hero) must subclass the existing entity, not duplicate it
+- If a base class needs a new shared feature, add it there — do not add it to individual subclasses separately
+
 ### File Organization
 ```
 Content/
@@ -105,3 +135,5 @@ These are locked structural choices that are expensive to reverse. Do not change
 - Do not use legacy input (old Input settings) — use Enhanced Input only
 - Do not write C++ without orchestrator approval and a profiling justification
 - Do not start implementing a system that has an open GDD question (OQ-*) blocking it
+- Do not duplicate behavior across sibling Blueprints — if two classes share logic, it belongs in their shared base class
+- Do not create a new hero or building Blueprint without first checking whether an existing base class (or intermediate class) already covers the shared behavior

@@ -34,3 +34,6 @@ Thumbs.db
 
 # UE Packaging
 dist/
+
+# Local MCP config (machine-specific paths)
+.mcp.json
