@@ -31,26 +31,19 @@ def create_etiletype():
         unreal.log_error("[ETileType] create_asset returned None — asset creation failed.")
         return None
 
-    # UserDefinedEnum always starts with "NewEnumerator0" at index 0.
-    # Rename it and add the remaining values.
-    enum_asset.set_enumerator_name(
-        enum_asset.get_enumerator_by_name("NewEnumerator0"), "Empty"
-    )
+    # UserDefinedEnum always starts with one enumerator at index 0.
+    # Pass the index directly — do not look up by name, since the auto-generated
+    # default name ("NewEnumerator0" vs "NewEnumerator_0") varies by UE version.
+    enum_asset.set_enumerator_name(0, "Empty")
 
     enum_asset.add_enumerator()
-    enum_asset.set_enumerator_name(
-        enum_asset.get_enumerator_by_name("NewEnumerator1"), "Wall"
-    )
+    enum_asset.set_enumerator_name(1, "Wall")
 
     enum_asset.add_enumerator()
-    enum_asset.set_enumerator_name(
-        enum_asset.get_enumerator_by_name("NewEnumerator2"), "Floor"
-    )
+    enum_asset.set_enumerator_name(2, "Floor")
 
     enum_asset.add_enumerator()
-    enum_asset.set_enumerator_name(
-        enum_asset.get_enumerator_by_name("NewEnumerator3"), "Occupied"
-    )
+    enum_asset.set_enumerator_name(3, "Occupied")
 
     unreal.EditorAssetLibrary.save_asset(FULL_PATH, only_if_is_dirty=False)
     unreal.log(f"[ETileType] Created at {FULL_PATH}  (Empty=0, Wall=1, Floor=2, Occupied=3)")

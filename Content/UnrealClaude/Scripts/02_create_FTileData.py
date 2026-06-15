@@ -13,12 +13,11 @@ STRUCT_NAME  = "FTileData"
 FULL_PATH    = f"{PACKAGE_PATH}/{STRUCT_NAME}"
 ENUM_PATH    = f"{PACKAGE_PATH}/ETileType"
 
-def make_pin(category, sub_obj=None, container=unreal.EPinContainerType.NONE):
+def make_pin(category, sub_obj=None):
     pt = unreal.EdGraphPinType()
     pt.pin_category = category
     if sub_obj is not None:
         pt.pin_sub_category_object = sub_obj
-    pt.container_type = container
     return pt
 
 def create_ftiledata():
